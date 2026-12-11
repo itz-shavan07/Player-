@@ -11,12 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -35,14 +29,15 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.shavan.lyricsvault.R
 import com.shavan.lyricsvault.ui.motion.vaultPressable
 
-enum class VaultDestination(val label: String, val icon: ImageVector) {
-    HOME("Home", Icons.Rounded.Home),
-    LIBRARY("Library", Icons.Rounded.LibraryMusic),
-    SEARCH("Search", Icons.Rounded.Search),
-    ALBUMS("Albums", Icons.Rounded.Album),
-    LIKED("Liked", Icons.Rounded.Favorite)
+enum class VaultDestination(val label: String, val iconRes: Int) {
+    HOME("Home", R.drawable.ic_home),
+    LIBRARY("Library", R.drawable.ic_library_music),
+    SEARCH("Search", R.drawable.ic_search),
+    ALBUMS("Albums", R.drawable.ic_album),
+    LIKED("Liked", R.drawable.ic_favorite)
 }
 
 /** Floating dock with an expanding active destination and accessible tab semantics. */
@@ -85,7 +80,7 @@ fun FloatingNavigationBar(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Icon(
-                        imageVector = destination.icon,
+                        painter = painterResource(destination.iconRes),
                         contentDescription = null,
                         tint = if (active) MaterialTheme.colorScheme.onPrimary
                         else MaterialTheme.colorScheme.onSurfaceVariant,
