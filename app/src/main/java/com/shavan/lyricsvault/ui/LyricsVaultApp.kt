@@ -13,16 +13,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -31,42 +28,24 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.Search
+import com.shavan.lyricsvault.ui.components.FloatingNavigationBar
+import com.shavan.lyricsvault.ui.components.VaultDestination
 import com.shavan.lyricsvault.ui.theme.Gold
 import com.shavan.lyricsvault.ui.theme.SurfaceRaised
 import com.shavan.lyricsvault.ui.theme.TextSecondary
 
-private data class Tab(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
-
 @Composable
 fun LyricsVaultApp() {
-    val tabs = listOf(
-        Tab("Home", Icons.Rounded.Home),
-        Tab("Library", Icons.Rounded.LibraryMusic),
-        Tab("Search", Icons.Rounded.Search),
-        Tab("Albums", Icons.Rounded.Album),
-        Tab("Liked", Icons.Rounded.Favorite)
-    )
-    var selected by remember { mutableIntStateOf(0) }
+    var selectedDestination by remember { mutableStateOf(VaultDestination.HOME) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                tabs.forEachIndexed { index, tab ->
-                    NavigationBarItem(
-                        selected = selected == index,
-                        onClick = { selected = index },
-                        icon = { Icon(tab.icon, contentDescription = tab.label) },
-                        label = { Text(tab.label) }
-                    )
-                }
-            }
+            FloatingNavigationBar(
+                selectedDestination = selectedDestination,
+                onSelect = { selectedDestination = it },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
         }
     ) { padding ->
         Column(
@@ -76,8 +55,12 @@ fun LyricsVaultApp() {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("LYRICS VAULT", color = Gold, fontSize = 12.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
-                    Text(if (selected == 0) "Good music lives here." else tabs[selected].label,
-                        style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        if (selectedDestination == VaultDestination.HOME) "Good music lives here."
+                        else selectedDestination.label,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
                 Text("LOCAL PLAYER", color = TextSecondary, fontSize = 10.sp, letterSpacing = 1.sp)
             }
@@ -88,13 +71,22 @@ fun LyricsVaultApp() {
             ) {
                 Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text("YOUR MUSIC, YOUR SPACE", color = Gold, fontSize = 11.sp, letterSpacing = 1.5.sp)
-                    Text("A calmer way to
-experience your music.", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                    Text("Start with audio already on this device. Your library stays on your phone.",
-                        color = TextSecondary, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "A calmer way to\nexperience your music.",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "Start with audio already on this device. Your library stays on your phone.",
+                        color = TextSecondary,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                     Button(
                         onClick = { /* Permission and MediaStore scan are wired in the next implementation slice. */ },
-                        colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = MaterialTheme.colorScheme.onPrimary)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Gold,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        )
                     ) {
                         Text("Explore local music")
                     }
@@ -102,8 +94,11 @@ experience your music.", style = MaterialTheme.typography.headlineMedium, fontWe
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("YOUR LIBRARY", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("Songs, albums, artists and playlists will appear here after device audio access is granted.",
-                    color = TextSecondary, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Songs, albums, artists and playlists will appear here after device audio access is granted.",
+                    color = TextSecondary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
                 Box(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outline))
             }
             Spacer(Modifier.weight(1f))
