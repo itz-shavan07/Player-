@@ -201,7 +201,7 @@ fun LyricsVaultApp(appearance: VaultAppearance, onAppearanceChange: (VaultAppear
             bottomBar = {
                 if (!showSettings && !showNowPlaying) {
                     Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 14.dp).padding(bottom = 7.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        AnimatedVisibility(player?.currentMediaItem != null, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
+                        AnimatedVisibility(player?.currentMediaItem != null, enter = if (appearance.motionEnabled) slideInVertically { it } + fadeIn() else androidx.compose.animation.EnterTransition.None, exit = if (appearance.motionEnabled) slideOutVertically { it } + fadeOut() else androidx.compose.animation.ExitTransition.None) {
                             MiniPlayer(title, artist, artwork, playing, position, duration, appearance.blurEnabled,
                                 { showNowPlaying = true }, { if (playing) player?.pause() else player?.play() }, { player?.seekToNextMediaItem() })
                         }
@@ -209,7 +209,7 @@ fun LyricsVaultApp(appearance: VaultAppearance, onAppearanceChange: (VaultAppear
                             destination = it
                             if (it != VaultDestination.SEARCH) query = ""
                             collection = null
-                        })
+                        }, motionEnabled = appearance.motionEnabled)
                     }
                 }
             }
@@ -233,7 +233,7 @@ fun LyricsVaultApp(appearance: VaultAppearance, onAppearanceChange: (VaultAppear
                 }
                 AnimatedContent(
                     targetState = showSettings,
-                    transitionSpec = { (fadeIn(tween(220)) + slideInVertically(tween(250)) { it / 14 }).togetherWith(fadeOut(tween(150))) },
+                    transitionSpec = { if (appearance.motionEnabled) (fadeIn(tween(220)) + slideInVertically(tween(250)) { it / 14 }).togetherWith(fadeOut(tween(150))) else androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None },
                     label = "settings"
                 ) { settings ->
                     if (settings) SettingsScreen(appearance, onAppearanceChange) { showSettings = false }
@@ -264,7 +264,7 @@ fun LyricsVaultApp(appearance: VaultAppearance, onAppearanceChange: (VaultAppear
         AnimatedVisibility(
             visible = showNowPlaying && player?.currentMediaItem != null,
             modifier = Modifier.fillMaxSize(),
-            enter = fadeIn(tween(220)), exit = fadeOut(tween(160))
+            enter = if (appearance.motionEnabled) fadeIn(tween(220)) else androidx.compose.animation.EnterTransition.None, exit = if (appearance.motionEnabled) fadeOut(tween(160)) else androidx.compose.animation.ExitTransition.None
         ) {
             NowPlayingScreen(
                 title, artist, artwork, playing, position, duration,
