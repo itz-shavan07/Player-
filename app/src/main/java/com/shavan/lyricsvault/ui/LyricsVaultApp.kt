@@ -569,8 +569,14 @@ private fun NowPlayingScreen(
                         Box(contentAlignment = Alignment.Center) { Icon(painterResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow), contentDescription = if (playing) "Pause" else "Play", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(30.dp)) }
                     }
                     TextButton(onClick = onNext) { Icon(painterResource(R.drawable.ic_skip_next), contentDescription = "Next track", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(28.dp)) }
-                    TextButton(onClick = onRepeat) { Text(if (repeat == Player.REPEAT_MODE_ONE) "↻¹" else "↻",
-                        color = if (repeat != Player.REPEAT_MODE_OFF) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
+                    TextButton(onClick = onRepeat) {
+                        Icon(
+                            painterResource(R.drawable.ic_repeat),
+                            contentDescription = if (repeat == Player.REPEAT_MODE_OFF) "Repeat off" else if (repeat == Player.REPEAT_MODE_ONE) "Repeat one" else "Repeat all",
+                            tint = if (repeat != Player.REPEAT_MODE_OFF) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
                 }
             }
         }
