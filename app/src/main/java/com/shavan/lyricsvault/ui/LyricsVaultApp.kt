@@ -235,7 +235,7 @@ fun LyricsVaultApp(appearance: VaultAppearance, onAppearanceChange: (VaultAppear
                 }
             }
         ) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding).statusBarsPadding()) {
+            Column(Modifier.fillMaxSize().padding(padding)) {
                 if (!showSettings) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 21.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -368,6 +368,7 @@ private fun HomeScreen(
             it.title.contains(searchQuery, true) || it.artist.contains(searchQuery, true) || it.album.contains(searchQuery, true)
         }
     }
+    val emptyAction: () -> Unit = if (searchQuery.isBlank()) onScan else { { onSearch("") } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
         item {
             OutlinedTextField(
@@ -406,7 +407,7 @@ private fun HomeScreen(
         else if (homeTracks.isEmpty() && !loading) item {
             EmptyCard(if (searchQuery.isBlank()) "No songs found yet" else "No matches",
                 if (searchQuery.isBlank()) "Add audio to your device, then scan again." else "Try another song, artist or album name.",
-                if (searchQuery.isBlank()) "Scan again" else "Clear search", if (searchQuery.isBlank()) onScan else { { onSearch("") } })
+                if (searchQuery.isBlank()) "Scan again" else "Clear search", emptyAction)
         }
         else items(homeTracks, key = { it.mediaId }) { t ->
             TrackRow(t, t.mediaId.toString() in liked, t.mediaId.toString() == currentId, false,
@@ -588,6 +589,8 @@ private fun NowPlayingScreen(
         label = "artwork-halo-rotation"
     )
     var speedMenuExpanded by remember { mutableStateOf(false) }
+    val shuffleRotation by animateFloatAsState(if (shuffle) 180f else 0f, tween(240), label = "shuffle-rotation")
+    val repeatRotation by animateFloatAsState(if (repeat == Player.REPEAT_MODE_OFF) 0f else 180f, tween(240), label = "repeat-rotation")
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         if (artwork != null) {
             TrackArtwork(artwork, Modifier.fillMaxSize().then(if (blur) Modifier.blur(58.dp) else Modifier), 0.dp)
@@ -603,45 +606,48 @@ private fun NowPlayingScreen(
                 }
                 TextButton(onClick = onQueue) { Icon(painterResource(R.drawable.ic_queue_music), contentDescription = "Playback queue", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp)) }
             }
-            Box(
-                Modifier.fillMaxWidth().aspectRatio(1f).padding(horizontal = 10.dp),
+            BoxWithConstraints(
+                Modifier.weight(1f).fillMaxWidth().padding(vertical = 6.dp),
                 contentAlignment = Alignment.Center
             ) {
-                if (motion && playing) {
-                    Box(
-                        Modifier.fillMaxSize().padding(3.dp)
-                            .graphicsLayer { rotationZ = haloRotation }
-                            .border(
-                                1.dp,
-                                Brush.sweepGradient(listOf(
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
-                                    MaterialTheme.colorScheme.secondary.copy(alpha = glowAlpha),
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
-                                )),
-                                CircleShape
+                val artworkSize = minOf(maxWidth - 20.dp, maxHeight).coerceAtMost(420.dp)
+                Box(Modifier.size(artworkSize), contentAlignment = Alignment.Center) {
+                    if (motion && playing) {
+                        Box(
+                            Modifier.fillMaxSize().padding(3.dp)
+                                .graphicsLayer { rotationZ = haloRotation }
+                                .border(
+                                    1.dp,
+                                    Brush.sweepGradient(listOf(
+                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+                                        MaterialTheme.colorScheme.secondary.copy(alpha = glowAlpha),
+                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
+                                    )),
+                                    CircleShape
+                                )
+                        )
+                    }
+                    TrackArtwork(
+                        artwork,
+                        Modifier.fillMaxSize().padding(12.dp)
+                            .shadow(
+                                26.dp, RoundedCornerShape(28.dp),
+                                ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = if (motion && playing) glowAlpha else 0.08f),
+                                spotColor = MaterialTheme.colorScheme.secondary.copy(alpha = if (motion && playing) glowAlpha else 0.04f)
                             )
+                            .pointerInput(motion) {
+                                if (motion) {
+                                    var delta = 0f
+                                    detectHorizontalDragGestures(
+                                        onHorizontalDrag = { _, amount -> delta += amount },
+                                        onDragEnd = { if (abs(delta) > 55f) onSwipe(delta < 0f); delta = 0f },
+                                        onDragCancel = { delta = 0f }
+                                    )
+                                }
+                            },
+                        28.dp
                     )
                 }
-                TrackArtwork(
-                    artwork,
-                    Modifier.fillMaxSize().padding(12.dp)
-                        .shadow(
-                            26.dp, RoundedCornerShape(28.dp),
-                            ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = if (motion && playing) glowAlpha else 0.08f),
-                            spotColor = MaterialTheme.colorScheme.secondary.copy(alpha = if (motion && playing) glowAlpha else 0.04f)
-                        )
-                        .pointerInput(motion) {
-                            if (motion) {
-                                var delta = 0f
-                                detectHorizontalDragGestures(
-                                    onHorizontalDrag = { _, amount -> delta += amount },
-                                    onDragEnd = { if (abs(delta) > 55f) onSwipe(delta < 0f); delta = 0f },
-                                    onDragCancel = { delta = 0f }
-                                )
-                            }
-                        },
-                    28.dp
-                )
             }
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -675,7 +681,7 @@ private fun NowPlayingScreen(
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onShuffle) { Icon(painterResource(R.drawable.ic_shuffle), contentDescription = if (shuffle) "Shuffle on" else "Shuffle off", tint = if (shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp)) }
+                    TextButton(onClick = onShuffle) { Icon(painterResource(R.drawable.ic_shuffle), contentDescription = if (shuffle) "Shuffle on" else "Shuffle off", tint = if (shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp).graphicsLayer { rotationZ = shuffleRotation }) }
                     TextButton(onClick = onPrevious) { Icon(painterResource(R.drawable.ic_skip_previous), contentDescription = "Previous track", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(28.dp)) }
                     Surface(
                         Modifier.size(68.dp).then(
@@ -692,7 +698,7 @@ private fun NowPlayingScreen(
                             painterResource(R.drawable.ic_repeat),
                             contentDescription = if (repeat == Player.REPEAT_MODE_OFF) "Repeat off" else if (repeat == Player.REPEAT_MODE_ONE) "Repeat one" else "Repeat all",
                             tint = if (repeat != Player.REPEAT_MODE_OFF) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(22.dp).graphicsLayer { rotationZ = repeatRotation }
                         )
                     }
                 }
