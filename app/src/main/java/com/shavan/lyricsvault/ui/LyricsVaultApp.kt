@@ -79,7 +79,7 @@ fun LyricsVaultApp() {
     }
     var playlistTracks by remember {
         mutableStateOf(prefs.all.filterKeys { it.startsWith("playlist_") }.mapKeys { it.key.removePrefix("playlist_") }
-            .mapValues { (_, value) -> (value as? StringSet)?.value ?: emptySet() })
+            .mapValues { (_, value) -> (value as? Set<*>)?.filterIsInstance<String>()?.toSet() ?: emptySet() })
     }
     var trackToAdd by remember { mutableStateOf<Track?>(null) }
 
