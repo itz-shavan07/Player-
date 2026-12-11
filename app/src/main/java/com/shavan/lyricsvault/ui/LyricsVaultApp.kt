@@ -68,6 +68,9 @@ import com.shavan.lyricsvault.R
 import com.shavan.lyricsvault.data.local.MediaStoreTrackSource
 import com.shavan.lyricsvault.data.local.Track
 import com.shavan.lyricsvault.playback.PlaybackService
+import com.shavan.lyricsvault.lyrics.LrcParser
+import com.shavan.lyricsvault.ui.lyrics.LyricsScreen
+import com.shavan.lyricsvault.ui.player.AudioControlsSheet
 import com.shavan.lyricsvault.ui.components.FloatingNavigationBar
 import com.shavan.lyricsvault.ui.components.TrackArtwork
 import com.shavan.lyricsvault.ui.components.VaultDestination
@@ -112,11 +115,15 @@ fun LyricsVaultApp(appearance: VaultAppearance, onAppearanceChange: (VaultAppear
     var duration by remember { mutableLongStateOf(0L) }
     var queueVersion by remember { mutableIntStateOf(0) }
     var queueOpen by remember { mutableStateOf(false) }
+    var lyricsOpen by remember { mutableStateOf(false) }
+    var audioControlsOpen by remember { mutableStateOf(false) }
+    var activeSleepTimerMinutes by remember { mutableStateOf<Int?>(null) }
     var selectedTrack by remember { mutableStateOf<Track?>(null) }
     var playlistName by remember { mutableStateOf("") }
 
     val prefs = remember { appContext.getSharedPreferences("lyrics_vault_library", Context.MODE_PRIVATE) }
     val playbackPrefs = remember { appContext.getSharedPreferences("lyrics_vault_playback", Context.MODE_PRIVATE) }
+    val lyricsPrefs = remember { appContext.getSharedPreferences("lyrics_vault_lyrics", Context.MODE_PRIVATE) }
     var playbackSpeed by remember { mutableFloatStateOf(playbackPrefs.getFloat("speed", 1f).coerceIn(0.5f, 2f)) }
     var favorites by remember { mutableStateOf(prefs.getStringSet("favorites", emptySet()).orEmpty().toSet()) }
     var playlists by remember { mutableStateOf(prefs.getStringSet("playlists", emptySet()).orEmpty().toSet()) }
@@ -206,6 +213,16 @@ fun LyricsVaultApp(appearance: VaultAppearance, onAppearanceChange: (VaultAppear
     }
 
     val currentId = player?.currentMediaItem?.mediaId
+    var currentLyrics by remember { mutableStateOf("") }
+    LaunchedEffect(currentId) {
+        currentLyrics = currentId?.let { lyricsPrefs.getString("track_$it", "") }.orEmpty()
+    }
+    LaunchedEffect(activeSleepTimerMinutes) {
+        val minutes = activeSleepTimerMinutes ?: return@LaunchedEffect
+        delay(minutes * 60_000L)
+        player?.pause()
+        activeSleepTimerMinutes = null
+    }
     val currentTrack = tracks.firstOrNull { it.mediaId.toString() == currentId }
     val title = player?.mediaMetadata?.title?.toString().orEmpty().ifBlank { currentTrack?.title ?: "Nothing playing" }
     val artist = player?.mediaMetadata?.artist?.toString().orEmpty().ifBlank { currentTrack?.artist ?: "Choose a song from your library" }
@@ -317,7 +334,9 @@ fun LyricsVaultApp(appearance: VaultAppearance, onAppearanceChange: (VaultAppear
                 { currentTrack?.let(::toggleLike) }, { queueOpen = true },
                 { next -> if (next) player?.seekToNextMediaItem() else player?.seekToPreviousMediaItem() },
                 playbackSpeed,
-                { speed -> playbackSpeed = speed; playbackPrefs.edit().putFloat("speed", speed).apply() }
+                { speed -> playbackSpeed = speed; playbackPrefs.edit().putFloat("speed", speed).apply() },
+                { lyricsOpen = true },
+                { audioControlsOpen = true }
             )
         }
     }
@@ -326,6 +345,39 @@ fun LyricsVaultApp(appearance: VaultAppearance, onAppearanceChange: (VaultAppear
         onDismissRequest = { queueOpen = false },
         containerColor = MaterialTheme.colorScheme.surface
     ) { QueueSheet(player, queueVersion) { queueOpen = false } }
+
+    if (lyricsOpen && currentTrack != null) ModalBottomSheet(
+        onDismissRequest = { lyricsOpen = false },
+        containerColor = MaterialTheme.colorScheme.surface,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) {
+        LyricsScreen(
+            trackTitle = title,
+            rawLyrics = currentLyrics,
+            positionMs = position,
+            onSeekToMs = { player?.seekTo(it) },
+            onSaveLyrics = { updated ->
+                currentLyrics = updated
+                currentId?.let { lyricsPrefs.edit().putString("track_$it", updated).apply() }
+            },
+            onClose = { lyricsOpen = false }
+        )
+    }
+
+    if (audioControlsOpen) ModalBottomSheet(
+        onDismissRequest = { audioControlsOpen = false },
+        containerColor = MaterialTheme.colorScheme.surface
+    ) {
+        AudioControlsSheet(
+            currentSpeed = playbackSpeed,
+            onSpeedChange = { speed ->
+                playbackSpeed = speed
+                playbackPrefs.edit().putFloat("speed", speed).apply()
+            },
+            activeSleepTimerMinutes = activeSleepTimerMinutes,
+            onSleepTimerSelect = { activeSleepTimerMinutes = it }
+        )
+    }
 
     if (selectedTrack != null) AlertDialog(
         onDismissRequest = { selectedTrack = null },
@@ -573,7 +625,8 @@ private fun NowPlayingScreen(
     shuffle: Boolean, repeat: Int, liked: Boolean, blur: Boolean, motion: Boolean,
     onBack: () -> Unit, onToggle: () -> Unit, onNext: () -> Unit, onPrevious: () -> Unit, onSeek: (Float) -> Unit,
     onShuffle: () -> Unit, onRepeat: () -> Unit, onLike: () -> Unit, onQueue: () -> Unit, onSwipe: (Boolean) -> Unit,
-    playbackSpeed: Float, onSpeedChange: (Float) -> Unit
+    playbackSpeed: Float, onSpeedChange: (Float) -> Unit,
+    onLyrics: () -> Unit, onAudioControls: () -> Unit
 ) {
     val fraction = if (duration > 0) (position.toFloat() / duration.toFloat()).coerceIn(0f, 1f) else 0f
     val progress by animateFloatAsState(fraction, tween(250), label = "player-progress")
@@ -679,6 +732,10 @@ private fun NowPlayingScreen(
                             }
                         }
                     }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(onClick = onLyrics, modifier = Modifier.weight(1f)) { Text("Lyrics") }
+                    OutlinedButton(onClick = onAudioControls, modifier = Modifier.weight(1f)) { Text("Audio & timer") }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = onShuffle) { Icon(painterResource(R.drawable.ic_shuffle), contentDescription = if (shuffle) "Shuffle on" else "Shuffle off", tint = if (shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp).graphicsLayer { rotationZ = shuffleRotation }) }
