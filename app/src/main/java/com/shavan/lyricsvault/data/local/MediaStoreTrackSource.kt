@@ -41,8 +41,8 @@ class MediaStoreTrackSource(private val contentResolver: ContentResolver) {
                     artist = cursor.getString(artistCol).orEmpty().ifBlank { "Unknown artist" },
                     album = cursor.getString(albumCol).orEmpty().ifBlank { "Unknown album" },
                     durationMs = cursor.getLong(durationCol),
-                    contentUri = contentUri,
-                    artworkUri = artwork
+                    contentUri = contentUri.toString(),
+                    artworkUri = artwork.toString()
                 )
             }
         }
