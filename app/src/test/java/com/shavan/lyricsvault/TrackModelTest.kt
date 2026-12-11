@@ -1,6 +1,5 @@
 package com.shavan.lyricsvault
 
-import android.net.Uri
 import com.shavan.lyricsvault.data.local.Track
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -14,12 +13,13 @@ class TrackModelTest {
             artist = "Sample artist",
             album = "Sample album",
             durationMs = 180_000L,
-            contentUri = Uri.EMPTY,
+            contentUri = "content://media/external/audio/media/42",
             artworkUri = null
         )
 
         assertEquals(42L, track.mediaId)
         assertEquals("Sample track", track.title)
         assertEquals(180_000L, track.durationMs)
+        assertEquals("content://media/external/audio/media/42", track.contentUri)
     }
 }
