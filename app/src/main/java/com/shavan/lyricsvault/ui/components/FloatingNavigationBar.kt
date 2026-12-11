@@ -2,6 +2,7 @@ package com.shavan.lyricsvault.ui.components
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,7 +43,8 @@ enum class VaultDestination(val label: String, val iconRes: Int) {
 fun FloatingNavigationBar(
     selectedDestination: VaultDestination,
     onSelect: (VaultDestination) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    motionEnabled: Boolean = true
 ) {
     Surface(
         modifier = modifier.fillMaxWidth()
@@ -65,14 +67,14 @@ fun FloatingNavigationBar(
                         .height(50.dp)
                         .clip(CircleShape)
                         .background(if (active) MaterialTheme.colorScheme.primary else Color.Transparent)
-                        .vaultPressable(scaleDown = 0.94f, role = Role.Tab) { onSelect(destination) }
+                        .then(if (motionEnabled) Modifier.vaultPressable(scaleDown = 0.94f, role = Role.Tab) { onSelect(destination) } else Modifier.clickable(role = Role.Tab, onClick = { onSelect(destination) }) }
                         .semantics {
                             contentDescription = destination.label
                             role = Role.Tab
                             selected = active
                         }
                         .padding(horizontal = 10.dp)
-                        .animateContentSize(),
+                        .then(if (motionEnabled) Modifier.animateContentSize() else Modifier),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
