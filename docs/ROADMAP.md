@@ -2,6 +2,8 @@
 
 ## Phase 1 — Local Music Player
 - [x] Repository and architecture baseline
+- [x] DUO-Tube reference audit and design direction
+- [x] Theme / motion foundation
 - [ ] MediaStore scan and permission flow
 - [ ] Room entities / DAOs for playlists, favorites and history
 - [ ] Media3 service, MediaSession and controller
@@ -12,7 +14,7 @@
 - [ ] Unit tests, device QA and performance pass
 
 ## Phase 2 — Online Music
-- [ ] Provider capability and compliance review
+- [ ] Authorized provider capability and terms review
 - [ ] Search/playback through official or authorized APIs
 - [ ] Metadata and artwork caching
 
