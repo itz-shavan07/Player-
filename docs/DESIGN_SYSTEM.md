@@ -27,3 +27,14 @@ Use Material Symbols Rounded by default where appropriate, with a consistent str
 
 ## Layout tokens
 4dp base grid; 20-24dp page gutters; 8/12/16/24/32dp spacing; 48dp minimum touch targets; 20-24dp standard icons; 16/22/28dp card radii; mini-player around 68dp; navigation dock around 64dp plus safe-area inset.
+
+
+## Interaction and layout refinements — December 2026
+- Home search is placed at the top of the Home content, before the hero card, and filters the local library immediately.
+- App typography supports a persisted 85%–125% text scale. The scale is applied through Compose density so text remains responsive to the system's accessibility font scale.
+- Destination changes use short fade/slide transitions; the Now Playing surface uses a subtle scale/slide expansion from the mini-player.
+- Primary playback touch feedback uses a spring press response. Reduced-motion mode disables custom motion.
+- While audio is playing, the Now Playing artwork receives a restrained animated halo; the artwork itself remains stable for readability.
+- Artwork loads are downsampled to a bounded preview size and cross-fade into place to reduce memory spikes and visual popping.
+- Queue rows can be reordered using the drag handle. Playback speed is available in Now Playing (0.5×–2×) and remembered locally.
+- Home and Now Playing layouts must be checked on compact Android 15 screens, large text settings and edge-to-edge system bars before release.
