@@ -5,7 +5,8 @@ plugins {
 
 android {
     namespace = "com.shavan.lyricsvault"
-    compileSdk = 36
+    compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.shavan.lyricsvault"
