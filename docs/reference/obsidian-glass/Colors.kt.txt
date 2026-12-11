@@ -1,0 +1,25 @@
+package com.shavan.lyricsvault.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// Dark Theme — Obsidian Glass
+val ObsidianBackground = Color(0xFF0A0B0F)
+val ObsidianSurface = Color(0xFF12141C)
+val ObsidianFloating = Color(0xEB1A1D28) // 92% opacity
+val ObsidianBorder = Color(0x14FFFFFF)   // 8% white glass edge
+val ObsidianAccent = Color(0xFF7C5CFF)
+val ObsidianAccentGlow = Color(0xFFA78BFA)
+val ObsidianTextPrimary = Color(0xFFF4F6FB)
+val ObsidianTextSecondary = Color(0xFF9CA3B8)
+val ObsidianTextMuted = Color(0xFF5E657A)
+
+// Light Theme — Daylight Frost
+val FrostBackground = Color(0xFFF5F7FA)
+val FrostSurface = Color(0xFFFFFFFF)
+val FrostFloating = Color(0xF0FFFFFF) // 94% opacity
+val FrostBorder = Color(0x140A0B0F)   // 8% dark edge
+val FrostAccent = Color(0xFF6342F5)
+val FrostAccentGlow = Color(0xFF8B72FF)
+val FrostTextPrimary = Color(0xFF0F111A)
+val FrostTextSecondary = Color(0xFF5A6275)
+val FrostTextMuted = Color(0xFF8E96A8)
