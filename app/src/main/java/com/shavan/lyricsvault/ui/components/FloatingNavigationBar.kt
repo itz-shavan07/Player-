@@ -1,8 +1,6 @@
 package com.shavan.lyricsvault.ui.components
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -47,10 +45,10 @@ enum class VaultDestination(val label: String, val icon: ImageVector) {
     LIKED("Liked", Icons.Rounded.Favorite)
 }
 
-/** Floating dock with a spring-animated active destination and accessible tab semantics. */
+/** Floating dock with an expanding active destination and accessible tab semantics. */
 @Composable
 fun FloatingNavigationBar(
-    selected: VaultDestination,
+    selectedDestination: VaultDestination,
     onSelect: (VaultDestination) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -68,7 +66,7 @@ fun FloatingNavigationBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             VaultDestination.entries.forEach { destination ->
-                val active = selected == destination
+                val active = selectedDestination == destination
                 Row(
                     modifier = Modifier
                         .weight(if (active) 1.7f else 1f)
