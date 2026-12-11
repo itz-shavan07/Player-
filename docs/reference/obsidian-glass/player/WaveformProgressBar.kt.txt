@@ -1,0 +1,98 @@
+package com.shavan.lyricsvault.ui.player
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
+import com.shavan.lyricsvault.ui.theme.LocalMotionLevel
+import com.shavan.lyricsvault.ui.theme.MotionLevel
+import kotlin.math.PI
+import kotlin.math.sin
+
+@Composable
+fun WaveformProgressBar(
+    progress: Float, // 0f..1f
+    isPlaying: Boolean,
+    onSeek: (Float) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val motionLevel = LocalMotionLevel.current
+    val activeColor = MaterialTheme.colorScheme.primary
+    val inactiveColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f)
+
+    val phase by if (isPlaying && motionLevel == MotionLevel.FULL) {
+        val infiniteTransition = rememberInfiniteTransition(label = "wavePhase")
+        infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = (2f * PI).toFloat(),
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1600, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "waveShift"
+        )
+    } else {
+        androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    }
+
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(38.dp)
+            .pointerInput(Unit) {
+                detectTapGestures { offset ->
+                    val fraction = (offset.x / size.width).coerceIn(0f, 1f)
+                    onSeek(fraction)
+                }
+            }
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures { change, _ ->
+                    change.consume()
+                    val fraction = (change.position.x / size.width).coerceIn(0f, 1f)
+                    onSeek(fraction)
+                }
+            }
+    ) {
+        val barCount = 42
+        val spacing = size.width / barCount
+        val centerY = size.height / 2f
+        val maxBarHeight = size.height * 0.8f
+
+        for (i in 0 until barCount) {
+            val fraction = i.toFloat() / barCount
+            val isPlayed = fraction <= progress
+            val baseEnvelope = (0.35f + 0.65f * kotlin.math.abs(sin(i * 0.55f))).coerceIn(0.25f, 1f)
+            val animatedFactor = if (isPlayed && isPlaying && motionLevel == MotionLevel.FULL) {
+                0.78f + 0.22f * sin(phase + i * 0.4f)
+            } else {
+                1f
+            }
+
+            val barHeight = maxBarHeight * baseEnvelope * animatedFactor
+            val x = i * spacing + spacing / 2f
+
+            drawLine(
+                color = if (isPlayed) activeColor else inactiveColor,
+                start = Offset(x, centerY - barHeight / 2f),
+                end = Offset(x, centerY + barHeight / 2f),
+                strokeWidth = (spacing * 0.48f).coerceAtLeast(3f),
+                cap = StrokeCap.Round
+            )
+        }
+    }
+}
