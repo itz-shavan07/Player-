@@ -14,7 +14,7 @@ class TrackModelTest {
             artist = "Sample artist",
             album = "Sample album",
             durationMs = 180_000L,
-            contentUri = Uri.parse("content://media/external/audio/media/42"),
+            contentUri = Uri.EMPTY,
             artworkUri = null
         )
 
