@@ -1,0 +1,87 @@
+package com.shavan.lyricsvault.ui.theme
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+@Immutable
+data class ObsidianExtendedColors(
+    val floatingSurface: Color,
+    val glassBorder: Color,
+    val accentGlow: Color,
+    val textMuted: Color
+)
+
+val LocalObsidianColors = staticCompositionLocalOf {
+    ObsidianExtendedColors(
+        floatingSurface = ObsidianFloating,
+        glassBorder = ObsidianBorder,
+        accentGlow = ObsidianAccentGlow,
+        textMuted = ObsidianTextMuted
+    )
+}
+
+@Composable
+fun LyricsVaultTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicAccent: Color? = null,
+    motionLevel: MotionLevel = MotionLevel.FULL,
+    content: @Composable () -> Unit
+) {
+    val accent = dynamicAccent ?: if (darkTheme) ObsidianAccent else FrostAccent
+
+    val colorScheme = if (darkTheme) {
+        darkColorScheme(
+            primary = accent,
+            onPrimary = Color.White,
+            background = ObsidianBackground,
+            onBackground = ObsidianTextPrimary,
+            surface = ObsidianSurface,
+            onSurface = ObsidianTextPrimary,
+            onSurfaceVariant = ObsidianTextSecondary
+        )
+    } else {
+        lightColorScheme(
+            primary = accent,
+            onPrimary = Color.White,
+            background = FrostBackground,
+            onBackground = FrostTextPrimary,
+            surface = FrostSurface,
+            onSurface = FrostTextPrimary,
+            onSurfaceVariant = FrostTextSecondary
+        )
+    }
+
+    val extendedColors = if (darkTheme) {
+        ObsidianExtendedColors(
+            floatingSurface = ObsidianFloating,
+            glassBorder = ObsidianBorder,
+            accentGlow = dynamicAccent?.copy(alpha = 0.65f) ?: ObsidianAccentGlow,
+            textMuted = ObsidianTextMuted
+        )
+    } else {
+        ObsidianExtendedColors(
+            floatingSurface = FrostFloating,
+            glassBorder = FrostBorder,
+            accentGlow = dynamicAccent?.copy(alpha = 0.45f) ?: FrostAccentGlow,
+            textMuted = FrostTextMuted
+        )
+    }
+
+    CompositionLocalProvider(
+        LocalObsidianColors provides extendedColors,
+        LocalMotionLevel provides motionLevel
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = LyricsVaultTypography,
+            content = content
+        )
+    }
+}
