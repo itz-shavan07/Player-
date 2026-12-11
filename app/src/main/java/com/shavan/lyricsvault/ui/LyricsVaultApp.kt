@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,6 +52,7 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
+import com.shavan.lyricsvault.R
 import com.shavan.lyricsvault.data.local.MediaStoreTrackSource
 import com.shavan.lyricsvault.data.local.Track
 import com.shavan.lyricsvault.playback.PlaybackService
@@ -228,7 +230,7 @@ fun LyricsVaultApp(appearance: VaultAppearance, onAppearanceChange: (VaultAppear
                                 style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis
                             )
                         }
-                        TextButton(onClick = { showSettings = true }) { Text("⚙", color = MaterialTheme.colorScheme.onSurface, fontSize = 23.sp) }
+                        TextButton(onClick = { showSettings = true }) { Icon(painterResource(R.drawable.ic_settings), contentDescription = "Appearance", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp)) }
                     }
                 }
                 AnimatedContent(
@@ -454,7 +456,7 @@ private fun TrackRow(track: Track, liked: Boolean, current: Boolean, compact: Bo
             Text(track.artist + " · " + track.album, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Box {
-            TextButton(onClick = { expanded = true }, contentPadding = PaddingValues(horizontal = 7.dp)) { Text("⋮", fontSize = 22.sp) }
+            TextButton(onClick = { expanded = true }, contentPadding = PaddingValues(horizontal = 7.dp)) { Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Song options", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp)) }
             DropdownMenu(expanded, { expanded = false }) {
                 DropdownMenuItem(text = { Text(if (liked) "Remove from liked" else "Add to liked") }, onClick = { expanded = false; onLike() })
                 DropdownMenuItem(text = { Text("Queue / playlist options") }, onClick = { expanded = false; onMore() })
@@ -503,8 +505,8 @@ private fun MiniPlayer(
                     Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(artist, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = 1)
                 }
-                TextButton(onClick = onToggle) { Text(if (playing) "Ⅱ" else "▶", color = MaterialTheme.colorScheme.primary, fontSize = 20.sp) }
-                TextButton(onClick = onNext) { Text("»", fontSize = 22.sp) }
+                TextButton(onClick = onToggle) { Icon(painterResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow), contentDescription = if (playing) "Pause" else "Play", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp)) }
+                TextButton(onClick = onNext) { Icon(painterResource(R.drawable.ic_skip_next), contentDescription = "Next track", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(23.dp)) }
             }
         }
     }
@@ -527,12 +529,12 @@ private fun NowPlayingScreen(
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.SpaceBetween, horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("⌄", fontSize = 28.sp) }
+                TextButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_expand_down), contentDescription = "Close player", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(26.dp)) }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("NOW PLAYING", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
                     Text("From your library", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
-                TextButton(onClick = onQueue) { Text("≡", fontSize = 24.sp) }
+                TextButton(onClick = onQueue) { Icon(painterResource(R.drawable.ic_queue_music), contentDescription = "Playback queue", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp)) }
             }
             TrackArtwork(artwork, Modifier.fillMaxWidth().aspectRatio(1f).padding(horizontal = 10.dp)
                 .shadow(26.dp, RoundedCornerShape(28.dp)).pointerInput(motion) {
@@ -551,7 +553,7 @@ private fun NowPlayingScreen(
                         Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(artist, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, maxLines = 1)
                     }
-                    TextButton(onClick = onLike) { Text(if (liked) "♥" else "♡", color = MaterialTheme.colorScheme.primary, fontSize = 26.sp) }
+                    TextButton(onClick = onLike) { Icon(painterResource(if (liked) R.drawable.ic_favorite else R.drawable.ic_favorite_border), contentDescription = if (liked) "Remove from liked" else "Add to liked", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(25.dp)) }
                 }
                 Slider(value = progress * duration.coerceAtLeast(1L).toFloat(), onValueChange = onSeek,
                     valueRange = 0f..duration.coerceAtLeast(1L).toFloat(),
@@ -561,12 +563,12 @@ private fun NowPlayingScreen(
                     Text(formatTime(duration), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onShuffle) { Text(if (shuffle) "⇄ ON" else "⇄", color = if (shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
-                    TextButton(onClick = onPrevious) { Text("|‹", fontSize = 24.sp) }
+                    TextButton(onClick = onShuffle) { Icon(painterResource(R.drawable.ic_shuffle), contentDescription = if (shuffle) "Shuffle on" else "Shuffle off", tint = if (shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp)) }
+                    TextButton(onClick = onPrevious) { Icon(painterResource(R.drawable.ic_skip_previous), contentDescription = "Previous track", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(28.dp)) }
                     Surface(Modifier.size(68.dp).clickable(onClick = onToggle), shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
-                        Box(contentAlignment = Alignment.Center) { Text(if (playing) "Ⅱ" else "▶", color = MaterialTheme.colorScheme.onPrimary, fontSize = 27.sp) }
+                        Box(contentAlignment = Alignment.Center) { Icon(painterResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow), contentDescription = if (playing) "Pause" else "Play", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(30.dp)) }
                     }
-                    TextButton(onClick = onNext) { Text("›|", fontSize = 24.sp) }
+                    TextButton(onClick = onNext) { Icon(painterResource(R.drawable.ic_skip_next), contentDescription = "Next track", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(28.dp)) }
                     TextButton(onClick = onRepeat) { Text(if (repeat == Player.REPEAT_MODE_ONE) "↻¹" else "↻",
                         color = if (repeat != Player.REPEAT_MODE_OFF) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
