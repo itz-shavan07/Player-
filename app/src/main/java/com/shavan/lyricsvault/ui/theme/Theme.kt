@@ -5,7 +5,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
 
 enum class VaultThemeMode { SYSTEM, LIGHT, DARK }
 
@@ -30,7 +33,8 @@ data class VaultAppearance(
     val amoled: Boolean = false,
     val blurEnabled: Boolean = true,
     val motionEnabled: Boolean = true,
-    val compactRows: Boolean = false
+    val compactRows: Boolean = false,
+    val fontScale: Float = 1f
 )
 
 @Composable
@@ -71,5 +75,9 @@ fun LyricsVaultTheme(
         onSurfaceVariant = Color(0xFF596572),
         outline = Color(0xFFD7DDE5)
     )
-    MaterialTheme(colorScheme = scheme, content = content)
+    val baseDensity = LocalDensity.current
+    val scaledDensity = Density(baseDensity.density, baseDensity.fontScale * appearance.fontScale.coerceIn(0.85f, 1.25f))
+    CompositionLocalProvider(LocalDensity provides scaledDensity) {
+        MaterialTheme(colorScheme = scheme, content = content)
+    }
 }
