@@ -2,6 +2,7 @@ package com.shavan.lyricsvault.ui.components
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,60 +36,60 @@ import com.shavan.lyricsvault.ui.motion.vaultPressable
 enum class VaultDestination(val label: String, val iconRes: Int) {
     HOME("Home", R.drawable.ic_home),
     LIBRARY("Library", R.drawable.ic_library_music),
-    SEARCH("Search", R.drawable.ic_search),
-    ALBUMS("Albums", R.drawable.ic_album),
-    LIKED("Liked", R.drawable.ic_favorite)
+    SEARCH("Search", R.drawable.ic_search)
 }
 
-/** Floating dock with an expanding active destination and accessible tab semantics. */
 @Composable
 fun FloatingNavigationBar(
     selectedDestination: VaultDestination,
     onSelect: (VaultDestination) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    motionEnabled: Boolean = true
 ) {
     Surface(
         modifier = modifier.fillMaxWidth()
-            .shadow(18.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.28f))
+            .shadow(20.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.24f))
             .clip(CircleShape),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
         shape = CircleShape,
-        tonalElevation = 5.dp
+        tonalElevation = 7.dp
     ) {
         Row(
-            modifier = Modifier.padding(6.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            modifier = Modifier.padding(5.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             VaultDestination.entries.forEach { destination ->
                 val active = selectedDestination == destination
                 Row(
                     modifier = Modifier
-                        .weight(if (active) 1.7f else 1f)
-                        .height(54.dp)
+                        .weight(if (active) 1.45f else 1f)
+                        .height(50.dp)
                         .clip(CircleShape)
                         .background(if (active) MaterialTheme.colorScheme.primary else Color.Transparent)
-                        .vaultPressable(scaleDown = 0.94f, role = Role.Tab) { onSelect(destination) }
+                        .then(
+                            if (motionEnabled) Modifier.vaultPressable(scaleDown = 0.94f, role = Role.Tab) { onSelect(destination) }
+                            else Modifier.clickable(role = Role.Tab, onClick = { onSelect(destination) })
+                        )
                         .semantics {
                             contentDescription = destination.label
                             role = Role.Tab
                             selected = active
                         }
-                        .padding(horizontal = 8.dp)
-                        .animateContentSize(),
+                        .padding(horizontal = 10.dp)
+                        .then(if (motionEnabled) Modifier.animateContentSize() else Modifier),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Icon(
                         painter = painterResource(destination.iconRes),
                         contentDescription = null,
-                        tint = if (active) MaterialTheme.colorScheme.onPrimary
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp)
+                        tint = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(21.dp)
                     )
                     if (active) {
-                        Spacer(Modifier.width(6.dp))
-                        Text(destination.label, color = MaterialTheme.colorScheme.onPrimary, fontSize = 11.sp, maxLines = 1)
+                        Spacer(Modifier.width(7.dp))
+                        Text(destination.label, color = MaterialTheme.colorScheme.onPrimary, fontSize = 12.sp, maxLines = 1)
                     }
                 }
             }
