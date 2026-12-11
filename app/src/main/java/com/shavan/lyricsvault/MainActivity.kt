@@ -30,7 +30,8 @@ class MainActivity : ComponentActivity() {
                         amoled = prefs.getBoolean("amoled", false),
                         blurEnabled = prefs.getBoolean("blur", true),
                         motionEnabled = prefs.getBoolean("motion", true),
-                        compactRows = prefs.getBoolean("compact", false)
+                        compactRows = prefs.getBoolean("compact", false),
+                        fontScale = prefs.getFloat("fontScale", 1f)
                     )
                 )
             }
@@ -47,6 +48,7 @@ class MainActivity : ComponentActivity() {
                                 .putBoolean("blur", updated.blurEnabled)
                                 .putBoolean("motion", updated.motionEnabled)
                                 .putBoolean("compact", updated.compactRows)
+                                .putFloat("fontScale", updated.fontScale)
                                 .apply()
                         }
                     )
