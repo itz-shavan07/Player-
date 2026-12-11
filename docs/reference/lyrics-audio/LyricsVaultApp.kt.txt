@@ -1,0 +1,197 @@
+package com.shavan.lyricsvault.ui
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.shavan.lyricsvault.ui.components.FloatingNavDock
+import com.shavan.lyricsvault.ui.components.NavDestination
+import com.shavan.lyricsvault.ui.lyrics.LyricsScreen
+import com.shavan.lyricsvault.ui.player.FloatingMiniPlayer
+import com.shavan.lyricsvault.ui.player.NowPlayingScreen
+import com.shavan.lyricsvault.ui.player.UpNextQueueSheet
+import com.shavan.lyricsvault.ui.screens.AppThemeMode
+import com.shavan.lyricsvault.ui.screens.HomeScreen
+import com.shavan.lyricsvault.ui.screens.SettingsScreen
+import com.shavan.lyricsvault.ui.screens.TrackUiModel
+import com.shavan.lyricsvault.ui.screens.VaultScreen
+import com.shavan.lyricsvault.ui.theme.LyricsVaultTheme
+import com.shavan.lyricsvault.ui.theme.MotionLevel
+
+@Composable
+fun LyricsVaultApp(
+    allTracks: List<TrackUiModel>,
+    recentlyPlayed: List<TrackUiModel>,
+    recentlyAdded: List<TrackUiModel>,
+    currentTrack: TrackUiModel?,
+    queue: List<TrackUiModel>,
+    isPlaying: Boolean,
+    positionMs: Long,
+    shuffleEnabled: Boolean,
+    repeatEnabled: Boolean,
+    currentTrackLyrics: String,
+    dynamicArtworkAccent: Color? = null,
+    onTrackClick: (TrackUiModel) -> Unit,
+    onPlayPause: () -> Unit,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+    onSeekFraction: (Float) -> Unit,
+    onSeekMs: (Long) -> Unit,
+    onToggleShuffle: () -> Unit,
+    onToggleRepeat: () -> Unit,
+    onToggleFavorite: (TrackUiModel) -> Unit,
+    onShuffleAll: () -> Unit,
+    onQueuePlayAt: (Int) -> Unit,
+    onQueueMove: (Int, Int) -> Unit,
+    onQueueRemove: (Int) -> Unit,
+    onSaveLyrics: (Long, String) -> Unit,
+    onRescanLibrary: () -> Unit
+) {
+    var currentTab by remember { mutableStateOf(NavDestination.HOME) }
+    var themeMode by remember { mutableStateOf(AppThemeMode.DARK) }
+    var dynamicColorsEnabled by remember { mutableStateOf(true) }
+    var motionLevel by remember { mutableStateOf(MotionLevel.FULL) }
+
+    var isPlayerExpanded by remember { mutableStateOf(false) }
+    var isLyricsOpen by remember { mutableStateOf(false) }
+    var isQueueOpen by remember { mutableStateOf(false) }
+
+    val isDark = when (themeMode) {
+        AppThemeMode.SYSTEM -> isSystemInDarkTheme()
+        AppThemeMode.DARK -> true
+        AppThemeMode.LIGHT -> false
+    }
+
+    LyricsVaultTheme(
+        darkTheme = isDark,
+        dynamicAccent = if (dynamicColorsEnabled) dynamicArtworkAccent else null,
+        motionLevel = motionLevel
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            AnimatedContent(targetState = currentTab, label = "mainTabContent") { destination ->
+                when (destination) {
+                    NavDestination.HOME -> HomeScreen(
+                        lastPlayedTrack = currentTrack ?: recentlyPlayed.firstOrNull(),
+                        recentlyPlayed = recentlyPlayed,
+                        recentlyAdded = recentlyAdded,
+                        onTrackClick = onTrackClick,
+                        onSearchClick = { currentTab = NavDestination.VAULT },
+                        onShuffleAllClick = onShuffleAll,
+                        onFavoritesClick = { currentTab = NavDestination.VAULT }
+                    )
+                    NavDestination.VAULT -> VaultScreen(tracks = allTracks, onTrackClick = onTrackClick)
+                    NavDestination.SETTINGS -> SettingsScreen(
+                        themeMode = themeMode,
+                        onThemeModeChange = { themeMode = it },
+                        dynamicArtworkColors = dynamicColorsEnabled,
+                        onDynamicArtworkColorsChange = { dynamicColorsEnabled = it },
+                        motionLevel = motionLevel,
+                        onMotionLevelChange = { motionLevel = it },
+                        onRescanLibrary = onRescanLibrary
+                    )
+                }
+            }
+
+            Column(modifier = Modifier.align(Alignment.BottomCenter)) {
+                if (currentTrack != null) {
+                    val progress = if (currentTrack.durationMs > 0) {
+                        (positionMs.toFloat() / currentTrack.durationMs).coerceIn(0f, 1f)
+                    } else 0f
+                    FloatingMiniPlayer(
+                        track = currentTrack,
+                        isPlaying = isPlaying,
+                        progress = progress,
+                        onExpand = { isPlayerExpanded = true },
+                        onPlayPause = onPlayPause,
+                        onNext = onNext
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                }
+                FloatingNavDock(currentDestination = currentTab, onSelect = { currentTab = it })
+            }
+
+            AnimatedVisibility(
+                visible = isPlayerExpanded && currentTrack != null,
+                enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
+            ) {
+                currentTrack?.let { track ->
+                    NowPlayingScreen(
+                        track = track,
+                        isPlaying = isPlaying,
+                        positionMs = positionMs,
+                        shuffleEnabled = shuffleEnabled,
+                        repeatEnabled = repeatEnabled,
+                        onCollapse = { isPlayerExpanded = false },
+                        onPlayPause = onPlayPause,
+                        onNext = onNext,
+                        onPrevious = onPrevious,
+                        onSeek = onSeekFraction,
+                        onToggleShuffle = onToggleShuffle,
+                        onToggleRepeat = onToggleRepeat,
+                        onToggleFavorite = { onToggleFavorite(track) },
+                        onOpenLyrics = { isLyricsOpen = true },
+                        onOpenQueue = { isQueueOpen = true }
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = isQueueOpen,
+                enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)),
+                    contentAlignment = Alignment.BottomCenter
+                ) {
+                    UpNextQueueSheet(
+                        queue = queue,
+                        currentTrackId = currentTrack?.id,
+                        onPlayAtIndex = { index ->
+                            onQueuePlayAt(index)
+                            isQueueOpen = false
+                        },
+                        onMoveItem = onQueueMove,
+                        onRemoveAtIndex = onQueueRemove
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = isLyricsOpen && currentTrack != null,
+                enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
+            ) {
+                currentTrack?.let { track ->
+                    LyricsScreen(
+                        track = track,
+                        rawLyrics = currentTrackLyrics,
+                        positionMs = positionMs,
+                        onSeekToMs = onSeekMs,
+                        onSaveLyrics = { updated -> onSaveLyrics(track.id, updated) },
+                        onClose = { isLyricsOpen = false }
+                    )
+                }
+            }
+        }
+    }
+}
