@@ -67,7 +67,10 @@ fun FloatingNavigationBar(
                         .height(50.dp)
                         .clip(CircleShape)
                         .background(if (active) MaterialTheme.colorScheme.primary else Color.Transparent)
-                        .then(if (motionEnabled) Modifier.vaultPressable(scaleDown = 0.94f, role = Role.Tab) { onSelect(destination) } else Modifier.clickable(role = Role.Tab, onClick = { onSelect(destination) }) }
+                        .then(
+                            if (motionEnabled) Modifier.vaultPressable(scaleDown = 0.94f, role = Role.Tab) { onSelect(destination) }
+                            else Modifier.clickable(role = Role.Tab, onClick = { onSelect(destination) })
+                        )
                         .semantics {
                             contentDescription = destination.label
                             role = Role.Tab
